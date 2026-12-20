@@ -12,3 +12,25 @@ create policy "baca"  on topik for select to anon using (true);
 create policy "tulis" on topik for insert to anon with check (true);
 create policy "ubah"  on topik for update to anon using (true) with check (true);
 create policy "hapus" on topik for delete to anon using (true);
+
+-- Izin akses untuk Data API (wajib di proyek Supabase baru)
+grant usage on schema public to anon;
+grant select, insert, update, delete on public.topik to anon;
+
+-- ===== Tambahan: counter pengunjung (jalankan sekali) =====
+create table if not exists kunjungan (
+  id int primary key,
+  jumlah bigint not null default 0
+);
+insert into kunjungan (id, jumlah) values (1, 0) on conflict (id) do nothing;
+
+alter table kunjungan enable row level security;
+create policy "baca_kunjungan" on kunjungan for select to anon using (true);
+grant select on public.kunjungan to anon;
+
+create or replace function tambah_kunjungan() returns bigint
+language sql security definer set search_path = public as $$
+  update kunjungan set jumlah = jumlah + 1 where id = 1 returning jumlah;
+$$;
+revoke all on function tambah_kunjungan() from public;
+grant execute on function tambah_kunjungan() to anon;

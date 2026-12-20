@@ -72,6 +72,9 @@ button{min-height:44px}
   h1{font-size:1.4rem}
   .search button{padding:9px 12px}
 }
+
+#counter{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:5;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:20px;padding:6px 12px;font-size:.8rem;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+main{padding-bottom:64px}
 </style>
 </head>
 <body>
@@ -97,6 +100,7 @@ button{min-height:44px}
 
 <div id="out"></div>
 <div class="hint" id="info"></div>
+<div id="counter" hidden title="Jumlah pengunjung"></div>
 </main>
 
 <dialog id="dlg">
@@ -108,6 +112,7 @@ button{min-height:44px}
   </form>
 </dialog>
 
+<script src="config.js"></script>
 <script>
 const PIN = "751751";
 const $ = s => document.querySelector(s);
@@ -118,9 +123,9 @@ let openTopic = null, openSvc = null, query = "";
 let db = null, useLocal = true;
 
 /* ---------- penyimpanan (Supabase) ---------- */
-// Isi dua baris ini dengan data proyek Supabase Anda (lihat sql.txt dan petunjuk).
-const SUPABASE_URL = "https://ljlupsrdrlrtpxobgopq.supabase.co";
-const SUPABASE_KEY = "sb_publishable_VZh75rdZw49JLYXSGnXmtw_zDw_BOqU";
+// URL dan kunci Supabase diisi di berkas config.js, bukan di sini.
+const SUPABASE_URL = (window.SAR_CONFIG||{}).url || "ISI_URL_SUPABASE";
+const SUPABASE_KEY = (window.SAR_CONFIG||{}).key || "ISI_ANON_KEY";
 const configured = !SUPABASE_URL.startsWith("ISI_");
 const KEY = SUPABASE_KEY.trim();
 async function api(path, opt={}){
@@ -289,7 +294,26 @@ $("#fileRestore").addEventListener("change", async e=>{
   }catch(err){ msg("Berkas cadangan tidak valid atau gagal disimpan."); }
 });
 
+async function initCounter(){
+  if(!configured) return;
+  const KEYV = "sar2027_dikunjungi";
+  try{
+    let seen = true;                       // bila penyimpanan browser tak tersedia, jangan menambah hitungan
+    try{ seen = !!localStorage.getItem(KEYV); }catch(e){ seen = true; }
+    try{ if(!localStorage.getItem(KEYV) && localStorage.getItem("__t")===null){ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); seen = false; } }catch(e){ seen = true; }
+    let n;
+    if(!seen){
+      n = await api("rpc/tambah_kunjungan",{method:"POST",body:"{}"});
+      try{ localStorage.setItem(KEYV,"1"); }catch(e){}
+    } else {
+      const r = await api("kunjungan?select=jumlah&id=eq.1"); n = r && r[0] ? r[0].jumlah : null;
+    }
+    if(n!==null && n!==undefined && !isNaN(Number(n))){ const el = $("#counter"); el.textContent = "Pengunjung: "+Number(n).toLocaleString("id-ID"); el.hidden = false; }
+  }catch(e){}
+}
+
 initStore();
+initCounter();
 </script>
 </body>
 </html>
