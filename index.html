@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SAR 2027</title>
+<meta name="theme-color" content="#123c8f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SAR 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1c2430;--mute:#667085;--line:#dde1e8;--acc:#1f6feb;--acc-ink:#fff;--sub:#eef3fd;--danger:#c62828;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1b212a;--ink:#e8ecf2;--mute:#97a1b0;--line:#2b3340;--acc:#5b9dff;--acc-ink:#0b1220;--sub:#1d2a40;--danger:#ff7b72;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1b212a;--ink:#e8ecf2;--mute:#97a1b0;--line:#2b3340;--acc:#5b9dff;--acc-ink:#0b1220;--sub:#1d2a40;--danger:#ff7b72;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{font-size:1.6rem;margin:0;letter-spacing:.5px}
+.badge{font-size:.75rem;color:var(--mute)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px}
+button.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+button.dng{color:var(--danger)}
+input,select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px}
+.search{display:flex;gap:8px;margin-bottom:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:8px}
+.bar b{font-weight:600}
+.bar .n{color:var(--mute);font-size:.85rem}
+.kids{margin:-2px 0 10px 14px;padding-left:10px;border-left:3px solid var(--line)}
+.kids .bar{background:var(--sub)}
+.link{margin:-2px 0 8px 12px;padding:10px 12px;border:1px dashed var(--acc);border-radius:10px;word-break:break-all;font-size:.92rem}
+.link a{color:var(--acc);font-weight:600}
+.row{display:flex;gap:8px;align-items:center}
+.row .bar{margin-bottom:8px}
+.mut{color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.panel form{display:grid;gap:8px;margin-bottom:14px}
+.panel form:last-child{margin-bottom:0}
+.tag{display:inline-block;background:var(--acc);color:var(--acc-ink);border-radius:20px;padding:2px 10px;font-size:.75rem;margin-left:6px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px;width:min(92vw,340px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.err{color:var(--danger);font-size:.85rem;min-height:1.2em}
+.hint{font-size:.8rem;color:var(--mute);margin-top:6px}
+
+[hidden]{display:none!important}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:44px;height:44px;border-radius:10px;display:block}
+button{min-height:44px}
+.bar:hover{border-color:var(--acc)}
+.bar{min-height:48px}
+@media (min-width:900px){
+  main{max-width:920px;padding:32px 24px}
+  h1{font-size:2rem}
+  .brand img{width:52px;height:52px}
+  .search{max-width:640px}
+  #editPanel{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  #editPanel h2,#editPanel .row,#editPanel .err{grid-column:1/-1}
+  #editPanel form{margin-bottom:0;align-content:start}
+  .kids{margin-left:22px;padding-left:16px}
+}
+@media (max-width:480px){
+  main{padding:12px}
+  h1{font-size:1.4rem}
+  .search button{padding:9px 12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><img src="icon.svg" alt=""><div><h1>SAR 2027</h1><div class="badge" id="mode">Mode baca</div></div></div>
+  <button id="btnEdit">Edit</button>
+</header>
+
+<div class="search">
+  <input id="q" type="search" placeholder="Ketik nama layanan…" autocomplete="off">
+  <button class="pri" id="btnSearch">Cari</button>
+</div>
+
+<div id="editPanel" class="panel" hidden>
+  <h2>Menu edit</h2>
+  <form id="fTopik"><label>Buat bilah topik</label><input id="tNama" placeholder="Nama topik" required><button class="pri">Simpan topik</button></form>
+  <form id="fLayanan"><label>Buat bilah layanan</label><select id="lTopik"></select><input id="lNama" placeholder="Nama layanan" required><button class="pri">Simpan layanan</button></form>
+  <form id="fLink"><label>Buat link</label><select id="kTopik"></select><select id="kLayanan"></select><input id="kUrl" type="url" placeholder="https://drive.google.com/…" required><button class="pri">Simpan link</button></form>
+  <div class="row" style="margin-top:10px"><button type="button" id="btnBackup" style="flex:1">Unduh cadangan</button><button type="button" id="btnRestore" style="flex:1">Pulihkan dari cadangan</button><input type="file" id="fileRestore" accept="application/json" hidden></div>
+  <div class="err" id="eMsg"></div>
+</div>
+
+<div id="out"></div>
+<div class="hint" id="info"></div>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="fPin" style="display:grid;gap:10px">
+    <b>Masukkan PIN</b>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+    <div class="err" id="pinErr"></div>
+    <div class="row"><button type="button" id="pinCancel" style="flex:1">Batal</button><button class="pri" style="flex:1" id="pinOk">Masuk</button></div>
+  </form>
+</dialog>
+
+<script>
+const PIN = "751751";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let topics = [];            // [{id, nama, urut, layanan:[{id,nama,link}]}]
+let editMode = false;       // selalu mulai dari mode baca
+let openTopic = null, openSvc = null, query = "";
+let db = null, useLocal = true;
+
+/* ---------- penyimpanan (Supabase) ---------- */
+// Isi dua baris ini dengan data proyek Supabase Anda (lihat sql.txt dan petunjuk).
+const SUPABASE_URL = "ISI_URL_SUPABASE";
+const SUPABASE_KEY = "ISI_ANON_KEY";
+const configured = !SUPABASE_URL.startsWith("ISI_");
+async function api(path, opt={}){
+  const r = await fetch(SUPABASE_URL+"/rest/v1/"+path, {...opt, headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY, "Content-Type":"application/json", ...(opt.headers||{})}});
+  if(!r.ok) throw new Error(await r.text());
+  const txt = await r.text(); return txt ? JSON.parse(txt) : null;
+}
+const UPSERT = {Prefer:"resolution=merge-duplicates,return=minimal"};
+function loadLocal(){ try{ topics = JSON.parse(localStorage.getItem("sar2027")||"[]"); }catch(e){ topics = []; } }
+function saveLocal(){ try{ localStorage.setItem("sar2027", JSON.stringify(topics)); }catch(e){} }
+async function putTopic(t){
+  if(!useLocal) await api("topik",{method:"POST",headers:UPSERT,body:JSON.stringify([{id:t.id,nama:t.nama,urut:t.urut,layanan:t.layanan}])});
+  const i = topics.findIndex(x=>x.id===t.id); if(i<0) topics.push(t); else topics[i]=t;
+  topics.sort((a,b)=>(a.urut||0)-(b.urut||0));
+  if(useLocal) saveLocal(); render();
+}
+async function delTopic(id){
+  if(!useLocal) await api("topik?id=eq."+encodeURIComponent(id),{method:"DELETE"});
+  topics = topics.filter(x=>x.id!==id); if(useLocal) saveLocal(); render();
+}
+async function initStore(){
+  if(!configured){ useLocal = true; loadLocal(); render(); $("#info").textContent = "Supabase belum diisi: data hanya tersimpan di perangkat ini."; return; }
+  useLocal = false; $("#out").innerHTML = '<p class="mut">Memuat…</p>';
+  try{ topics = await api("topik?select=*&order=urut.asc"); render(); }
+  catch(e){ $("#out").innerHTML = '<p class="mut">Gagal memuat data. Coba muat ulang halaman.</p>'; }
+}
+
+/* ---------- tampilan ---------- */
+function render(){
+  const out = $("#out");
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  let h = "";
+  if(words.length){
+    const hits = [];
+    topics.forEach(t=>t.layanan.forEach(s=>{
+      const hay = (s.nama+" "+t.nama).toLowerCase();
+      if(words.every(w=>hay.includes(w))) hits.push({t,s});
+    }));
+    if(!hits.length) h = '<p class="mut">Berkas tidak ditemukan.</p>';
+    hits.forEach(({t,s})=>{
+      h += '<div class="bar" style="display:block"><b>'+esc(s.nama)+'</b> <span class="n">· '+esc(t.nama)+'</span>'+
+        (s.link ? '<div class="link" style="margin:8px 0 0"><a href="'+esc(s.link)+'" target="_blank" rel="noopener noreferrer">Buka berkas di Google Drive</a></div>'
+                : '<div class="mut" style="margin-top:6px">Link belum tersedia.</div>')+'</div>';
+    });
+  } else {
+    if(!topics.length) h = '<p class="mut">Belum ada topik.'+(editMode?'':' Masuk ke mode edit untuk menambahkan.')+'</p>';
+    topics.forEach(t=>{
+      const open = openTopic===t.id;
+      h += '<div class="row"><button class="bar" data-t="'+esc(t.id)+'"><b>'+esc(t.nama)+'</b><span class="n">'+t.layanan.length+' layanan '+(open?'▴':'▾')+'</span></button>'+
+        (editMode?'<button class="dng" data-dt="'+esc(t.id)+'" title="Hapus topik">Hapus</button>':'')+'</div>';
+      if(open){
+        h += '<div class="kids">';
+        if(!t.layanan.length) h += '<p class="mut">Belum ada layanan.</p>';
+        t.layanan.forEach(s=>{
+          const so = openSvc===s.id;
+          h += '<div class="row"><button class="bar" data-s="'+esc(s.id)+'"><span>'+esc(s.nama)+'</span><span class="n">'+(so?'▴':'▾')+'</span></button>'+
+            (editMode?'<button class="dng" data-ds="'+esc(t.id)+'|'+esc(s.id)+'">Hapus</button>':'')+'</div>';
+          if(so) h += '<div class="link">'+(s.link
+            ? '<a href="'+esc(s.link)+'" target="_blank" rel="noopener noreferrer">Buka berkas di Google Drive</a>'
+            : '<span class="mut">Link belum tersedia.</span>')+'</div>';
+        });
+        h += '</div>';
+      }
+    });
+  }
+  out.innerHTML = h;
+  fillSelects();
+}
+function fillSelects(){
+  if(!editMode) return;
+  const keep = {l:$("#lTopik").value, k:$("#kTopik").value, s:$("#kLayanan").value};
+  const opts = topics.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.nama)+'</option>').join("") || '<option value="">(belum ada topik)</option>';
+  $("#lTopik").innerHTML = opts; $("#kTopik").innerHTML = opts;
+  if(topics.some(t=>t.id===keep.l)) $("#lTopik").value = keep.l;
+  if(topics.some(t=>t.id===keep.k)) $("#kTopik").value = keep.k;
+  fillSvc(keep.s);
+}
+function fillSvc(keepId){
+  const t = topics.find(x=>x.id===$("#kTopik").value);
+  $("#kLayanan").innerHTML = t && t.layanan.length ? t.layanan.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.nama)+'</option>').join("") : '<option value="">(belum ada layanan)</option>';
+  if(keepId && t && t.layanan.some(s=>s.id===keepId)) $("#kLayanan").value = keepId;
+}
+function setMode(on){
+  editMode = on;
+  $("#editPanel").hidden = !on;
+  $("#mode").textContent = on ? "Mode edit" : "Mode baca";
+  $("#btnEdit").textContent = on ? "Mode baca" : "Edit";
+  $("#eMsg").textContent = "";
+  render();
+}
+
+/* ---------- interaksi ---------- */
+function doSearch(){ query = $("#q").value.trim(); render(); }
+$("#btnSearch").onclick = doSearch;
+$("#q").addEventListener("keydown", e=>{ if(e.key==="Enter") doSearch(); });
+$("#q").addEventListener("input", e=>{ if(!e.target.value.trim()){ query=""; render(); } });
+
+$("#btnEdit").onclick = ()=>{
+  if(editMode){ setMode(false); return; }
+  $("#pin").value = ""; $("#pinErr").textContent = ""; $("#dlg").showModal(); $("#pin").focus();
+};
+$("#pinCancel").onclick = ()=> $("#dlg").close();
+$("#fPin").addEventListener("submit", e=>{
+  if($("#pin").value === PIN){ setMode(true); }
+  else { e.preventDefault(); $("#pinErr").textContent = "PIN salah."; $("#pin").value = ""; }
+});
+
+$("#out").addEventListener("click", async e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.t){ openTopic = openTopic===b.dataset.t ? null : b.dataset.t; openSvc = null; render(); }
+  else if(b.dataset.s){ openSvc = openSvc===b.dataset.s ? null : b.dataset.s; render(); }
+  else if(b.dataset.dt){ if(b.dataset.armed){ await delTopic(b.dataset.dt); } else { b.dataset.armed=1; b.textContent="Yakin?"; } }
+  else if(b.dataset.ds){
+    if(!b.dataset.armed){ b.dataset.armed=1; b.textContent="Yakin?"; return; }
+    const [tid,sid] = b.dataset.ds.split("|"); const t = topics.find(x=>x.id===tid); if(!t) return;
+    await putTopic({...t, layanan:t.layanan.filter(s=>s.id!==sid)});
+  }
+});
+
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const msg = (m, ok) => { $("#eMsg").style.color = ok ? "var(--acc)" : "var(--danger)"; $("#eMsg").textContent = m; };
+
+$("#fTopik").addEventListener("submit", async e=>{
+  e.preventDefault(); const nama = $("#tNama").value.trim(); if(!nama) return;
+  try{ await putTopic({id:uid("t"), nama, urut:Date.now(), layanan:[]}); $("#tNama").value=""; msg("Topik dibuat.", true); }
+  catch(err){ msg("Gagal menyimpan. Periksa koneksi dan pengaturan Supabase."); }
+});
+$("#fLayanan").addEventListener("submit", async e=>{
+  e.preventDefault(); const t = topics.find(x=>x.id===$("#lTopik").value); const nama = $("#lNama").value.trim();
+  if(!t) return msg("Buat topik lebih dulu."); if(!nama) return;
+  try{ await putTopic({...t, layanan:[...t.layanan, {id:uid("s"), nama, link:""}]}); $("#lNama").value=""; msg("Layanan dibuat.", true); }
+  catch(err){ msg("Gagal menyimpan. Periksa koneksi dan pengaturan Supabase."); }
+});
+$("#kTopik").addEventListener("change", ()=>fillSvc());
+$("#fLink").addEventListener("submit", async e=>{
+  e.preventDefault(); const t = topics.find(x=>x.id===$("#kTopik").value); const sid = $("#kLayanan").value;
+  const url = $("#kUrl").value.trim();
+  if(!t || !sid) return msg("Pilih topik dan layanan lebih dulu.");
+  if(!/^https:\/\//i.test(url)) return msg("Link harus diawali https://");
+  try{ await putTopic({...t, layanan:t.layanan.map(s=>s.id===sid?{...s, link:url}:s)}); $("#kUrl").value=""; msg("Link tersimpan.", true); }
+  catch(err){ msg("Gagal menyimpan. Periksa koneksi dan pengaturan Supabase."); }
+});
+
+$("#btnBackup").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(topics,null,2)],{type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "cadangan-sar-2027-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  msg("Cadangan diunduh.", true);
+};
+$("#btnRestore").onclick = ()=> $("#fileRestore").click();
+$("#fileRestore").addEventListener("change", async e=>{
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    if(!Array.isArray(data)) throw 0;
+    const rows = data.map((t,i)=>({
+      id:String(t.id||uid("t")), nama:String(t.nama||"").slice(0,200), urut:Number(t.urut)||Date.now()+i,
+      layanan:(Array.isArray(t.layanan)?t.layanan:[]).map(s=>({id:String(s.id||uid("s")), nama:String(s.nama||"").slice(0,200), link:/^https:\/\//i.test(s.link||"")?String(s.link):""}))
+    })).filter(t=>t.nama);
+    if(!rows.length) throw 0;
+    if(!useLocal) await api("topik",{method:"POST",headers:UPSERT,body:JSON.stringify(rows)});
+    rows.forEach(r=>{ const i=topics.findIndex(x=>x.id===r.id); if(i<0) topics.push(r); else topics[i]=r; });
+    topics.sort((a,b)=>(a.urut||0)-(b.urut||0)); if(useLocal) saveLocal(); render();
+    msg("Cadangan dipulihkan ("+rows.length+" topik).", true);
+  }catch(err){ msg("Berkas cadangan tidak valid atau gagal disimpan."); }
+});
+
+initStore();
+</script>
+</body>
+</html>

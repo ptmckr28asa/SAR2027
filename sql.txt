@@ -1,0 +1,14 @@
+-- Jalankan di Supabase: SQL Editor > New query > Run
+create table if not exists topik (
+  id text primary key,
+  nama text not null,
+  urut bigint not null default 0,
+  layanan jsonb not null default '[]'::jsonb
+);
+
+alter table topik enable row level security;
+
+create policy "baca"  on topik for select to anon using (true);
+create policy "tulis" on topik for insert to anon with check (true);
+create policy "ubah"  on topik for update to anon using (true) with check (true);
+create policy "hapus" on topik for delete to anon using (true);
